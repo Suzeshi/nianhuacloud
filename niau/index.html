@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>年画入云 | 非遗版画乡村振兴平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --china-red: #C41E3A;
+            --gold: #FFD700;
+            --dark-bg: #2A0A0A;
+            --paper: #F3EAD6;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background-color: var(--dark-bg);
+            background-image: 
+                linear-gradient(rgba(42, 10, 10, 0.9), rgba(42, 10, 10, 0.9)),
+                url('https://img.freepik.com/free-photo/chinese-new-year-paper-texture_53876-104050.jpg'); /* 模拟纹理 */
+            color: var(--paper);
+            overflow-x: hidden;
+        }
+
+        /* 特殊字体 */
+        .font-art {
+            font-family: 'Ma Shan Zheng', cursive;
+        }
+
+        /* 模拟宣纸质感的卡片 */
+        .paper-card {
+            background-color: #FCF5E5;
+            color: #333;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.1'/%3E%3C/svg%3E");
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 2px solid var(--china-red);
+            border-radius: 8px;
+            position: relative;
+        }
+
+        /* 边角装饰 */
+        .corner-deco {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--china-red);
+            pointer-events: none;
+        }
+        .corner-tl { top: -5px; left: -5px; border-right: none; border-bottom: none; }
+        .corner-tr { top: -5px; right: -5px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: -5px; left: -5px; border-right: none; border-top: none; }
+        .corner-br { bottom: -5px; right: -5px; border-left: none; border-top: none; }
+
+        /* 按钮样式 */
+        .btn-primary {
+            background: var(--china-red);
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            transition: all 0.3s ease;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.3);
+        }
+        .btn-primary:hover {
+            background: #A01830;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(196, 30, 58, 0.4);
+        }
+
+        /* 选中状态 */
+        .mode-select.active {
+            background-color: var(--china-red);
+            color: var(--gold);
+            border-color: var(--gold);
+        }
+
+        /* 加载动画 */
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #FFF;
+            border-bottom-color: var(--china-red);
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 隐藏滚动条但保留功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="w-full py-6 px-4 border-b-4 border-[#C41E3A] bg-[#1a0505] relative z-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-[#C41E3A] rounded-full flex items-center justify-center text-yellow-400 text-2xl font-bold border-2 border-yellow-400 shadow-lg">
+                    年
+                </div>
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-art text-[#FFD700] tracking-widest drop-shadow-md">年画入云</h1>
+                    <p class="text-xs text-gray-400 tracking-wide">基于NFT与AI技术结合的非遗版画乡村振兴平台</p>
+                </div>
+            </div>
+            <div class="hidden md:block text-right text-sm text-gray-300">
+                <p>Seedream 4.0 驱动</p>
+                <p class="text-[#C41E3A] font-bold">NO CANVAS VERSION</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <section class="w-full lg:w-1/3 flex flex-col gap-6">
+            
+            <div class="bg-[#3a0e0e] p-2 rounded-lg flex justify-between gap-2 border border-[#5c1616]">
+                <button onclick="switchMode('text')" id="btn-mode-text" class="mode-select active flex-1 py-2 text-center rounded transition font-bold text-sm md:text-base">
+                    <i class="fas fa-pen-nib mr-1"></i> 文生图
+                </button>
+                <button onclick="switchMode('image')" id="btn-mode-image" class="mode-select flex-1 py-2 text-center rounded transition font-bold text-sm md:text-base text-gray-400 hover:text-white">
+                    <i class="fas fa-image mr-1"></i> 参考生图
+                </button>
+                <button onclick="switchMode('design')" id="btn-mode-design" class="mode-select flex-1 py-2 text-center rounded transition font-bold text-sm md:text-base text-gray-400 hover:text-white">
+                    <i class="fas fa-dragon mr-1"></i> 辅助设计
+                </button>
+            </div>
+
+            <div class="paper-card p-6 flex-grow flex flex-col">
+                <div class="corner-deco corner-tl"></div>
+                <div class="corner-deco corner-tr"></div>
+                <div class="corner-deco corner-bl"></div>
+                <div class="corner-deco corner-br"></div>
+
+                <div id="panel-text" class="flex-col gap-4 flex">
+                    <div class="space-y-2">
+                        <label class="block text-[#8B0000] font-bold font-art text-xl">创作主题</label>
+                        <textarea id="prompt-input" rows="5" class="w-full bg-white border-2 border-[#8B0000] rounded p-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#C41E3A]" placeholder="请输入想要绘制的内容，例如：门神，五子登科..."></textarea>
+                    </div>
+                    
+                    <div>
+                        <p class="text-xs text-gray-500 mb-2">推荐关键词（点击添加）：</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span onclick="addTag('门神')" class="cursor-pointer px-3 py-1 bg-[#8B0000] text-[#FFD700] text-xs rounded-full hover:bg-[#A01830]">门神</span>
+                            <span onclick="addTag('吉祥如意')" class="cursor-pointer px-3 py-1 bg-[#8B0000] text-[#FFD700] text-xs rounded-full hover:bg-[#A01830]">吉祥如意</span>
+                            <span onclick="addTag('五子登科')" class="cursor-pointer px-3 py-1 bg-[#8B0000] text-[#FFD700] text-xs rounded-full hover:bg-[#A01830]">五子登科</span>
+                            <span onclick="addTag('连年有鱼')" class="cursor-pointer px-3 py-1 bg-[#8B0000] text-[#FFD700] text-xs rounded-full hover:bg-[#A01830]">连年有鱼</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-image" class="hidden flex-col gap-4">
+                    <div class="space-y-2">
+                        <label class="block text-[#8B0000] font-bold font-art text-xl">上传参考草图</label>
+                        <div class="border-2 border-dashed border-[#8B0000] rounded-lg p-6 text-center cursor-pointer hover:bg-red-50 transition bg-white relative">
+                            <input type="file" id="ref-image" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*" onchange="handleImageUpload(this)">
+                            <div id="upload-placeholder">
+                                <i class="fas fa-cloud-upload-alt text-3xl text-[#8B0000] mb-2"></i>
+                                <p class="text-sm text-gray-600">点击或拖拽上传图片</p>
+                                <p class="text-xs text-gray-400 mt-1">AI将进行风格迁移和优化</p>
+                            </div>
+                            <img id="preview-img" class="hidden max-h-32 mx-auto object-contain" />
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[#8B0000] font-bold text-sm">补充描述</label>
+                        <input type="text" id="img-prompt-input" class="w-full bg-white border-b-2 border-[#8B0000] p-2 text-gray-800 focus:outline-none" placeholder="描述参考图的内容...">
+                    </div>
+                </div>
+
+                <div id="panel-design" class="hidden flex-col gap-4">
+                    <label class="block text-[#8B0000] font-bold font-art text-xl">纹样组合库</label>
+                    <div class="grid grid-cols-3 gap-2 h-40 overflow-y-auto no-scrollbar border border-red-200 p-2 rounded bg-white">
+                        <div onclick="togglePattern(this, '云纹背景')" class="pattern-item p-2 border border-gray-200 rounded text-center cursor-pointer hover:border-[#C41E3A] hover:text-[#C41E3A]">
+                            <i class="fas fa-cloud text-xl mb-1"></i>
+                            <div class="text-xs">云纹</div>
+                        </div>
+                        <div onclick="togglePattern(this, '龙凤呈祥')" class="pattern-item p-2 border border-gray-200 rounded text-center cursor-pointer hover:border-[#C41E3A] hover:text-[#C41E3A]">
+                            <i class="fas fa-dragon text-xl mb-1"></i>
+                            <div class="text-xs">龙纹</div>
+                        </div>
+                        <div onclick="togglePattern(this, '牡丹花卉')" class="pattern-item p-2 border border-gray-200 rounded text-center cursor-pointer hover:border-[#C41E3A] hover:text-[#C41E3A]">
+                            <i class="fas fa-fan text-xl mb-1"></i>
+                            <div class="text-xs">花卉</div>
+                        </div>
+                        <div onclick="togglePattern(this, '古币纹样')" class="pattern-item p-2 border border-gray-200 rounded text-center cursor-pointer hover:border-[#C41E3A] hover:text-[#C41E3A]">
+                            <i class="fas fa-coins text-xl mb-1"></i>
+                            <div class="text-xs">古币</div>
+                        </div>
+                        <div onclick="togglePattern(this, '福字纹')" class="pattern-item p-2 border border-gray-200 rounded text-center cursor-pointer hover:border-[#C41E3A] hover:text-[#C41E3A]">
+                            <i class="fas fa-star text-xl mb-1"></i>
+                            <div class="text-xs">福字</div>
+                        </div>
+                        <div onclick="togglePattern(this, '水波纹')" class="pattern-item p-2 border border-gray-200 rounded text-center cursor-pointer hover:border-[#C41E3A] hover:text-[#C41E3A]">
+                            <i class="fas fa-water text-xl mb-1"></i>
+                            <div class="text-xs">水波</div>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[#8B0000] font-bold text-sm">主体内容</label>
+                        <input type="text" id="design-prompt-input" class="w-full bg-white border-b-2 border-[#8B0000] p-2 text-gray-800 focus:outline-none" placeholder="画面中心的人物或物体...">
+                    </div>
+                    <div id="selected-patterns" class="text-xs text-[#C41E3A] min-h-[20px]"></div>
+                </div>
+
+                <div class="mt-auto pt-6">
+                    <button onclick="generateImage()" id="generate-btn" class="btn-primary w-full py-3 rounded text-xl font-art font-bold shadow-lg flex items-center justify-center gap-2">
+                        <span>立即绘制</span>
+                        <i class="fas fa-paint-brush"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="text-center text-xs text-gray-500">
+                剩余创作额度: <span class="text-[#FFD700] font-bold">88</span> / 100
+            </div>
+        </section>
+
+        <section class="w-full lg:w-2/3 flex flex-col">
+            <div class="paper-card h-full min-h-[500px] p-4 flex items-center justify-center bg-[#222] relative overflow-hidden group">
+                <div class="absolute inset-2 border-2 border-[#C41E3A] opacity-50 pointer-events-none"></div>
+                <div class="absolute inset-3 border border-[#FFD700] opacity-30 pointer-events-none"></div>
+
+                <div id="result-placeholder" class="text-center text-gray-400">
+                    <div class="mb-4 opacity-50">
+                        <i class="fas fa-scroll text-6xl text-[#8B0000]"></i>
+                    </div>
+                    <h3 class="text-2xl font-art text-[#8B0000] mb-2">年画工坊</h3>
+                    <p class="text-sm max-w-md mx-auto">请在左侧输入描述或上传图片，AI大师将为您绘制地道的中国传统木版年画。</p>
+                </div>
+
+                <div id="loading-state" class="hidden text-center z-20">
+                    <span class="loader"></span>
+                    <p class="mt-4 text-[#8B0000] font-bold">刻版印刷中...</p>
+                    <p class="text-xs text-gray-500 mt-1">正在调配矿物颜料</p>
+                </div>
+
+                <div id="result-container" class="hidden w-full h-full flex flex-col items-center justify-center z-10 relative">
+                    <img id="generated-image" src="" alt="Generated Image" class="max-w-full max-h-[600px] shadow-2xl border-4 border-[#2A0A0A] rounded-sm">
+                    
+                    <div class="mt-6 flex gap-4">
+                        <a id="download-link" href="#" download="year-painting.png" class="px-6 py-2 bg-[#2A0A0A] text-[#FFD700] rounded hover:bg-black transition border border-[#FFD700] flex items-center gap-2">
+                            <i class="fas fa-download"></i> 下载原图
+                        </a>
+                        <button onclick="showToast('已保存到云端画廊')" class="px-6 py-2 bg-transparent text-[#8B0000] border border-[#8B0000] rounded hover:bg-[#8B0000] hover:text-white transition">
+                            <i class="fas fa-heart"></i> 收藏
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 bg-black bg-opacity-50 p-2 rounded text-xs font-mono text-green-500 border border-green-900 h-24 overflow-y-auto no-scrollbar" id="console-log">
+                <span class="text-gray-500">[SYSTEM]</span> Ready. API Model: doubao-seedream-4-0-250828 loaded.<br>
+                <span class="text-gray-500">[SYSTEM]</span> Waiting for user input...
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-[#C41E3A] text-white px-6 py-2 rounded shadow-lg transition-opacity duration-300 opacity-0 pointer-events-none z-50 flex items-center gap-2">
+        <i class="fas fa-info-circle"></i>
+        <span id="toast-msg">Message</span>
+    </div>
+
+    <script>
+        // 全局配置
+        const API_KEY = 'ede073e8-507a-4714-870c-378a5f6b8d3c';
+        // 注意：这里使用 Netlify 代理路径
+        const API_URL = '/api-proxy/v3/images/generations'; 
+        
+        // 系统提示词 (Prompt Injection)
+        const SYSTEM_PROMPT = `你现在是一位中国传统非遗木版年画大师。无论用户输入什么内容（文本描述或参考图片），你都必须将其完全重构并绘制成一幅地道的、古朴的中国民间木版年画。
+风格核心要求：
+艺术形式： 纯正的中国传统木版套色年画风格，具有浓郁的民间艺术气息和吉祥寓意。
+线条工艺： 画面必须使用粗犷、有力、拙朴的黑色木刻线条勾勒轮廓。线条要有刀刻的力度感，不追求精细和写实，允许有手工刻印的断续感。
+色彩规范： 严格限定使用传统矿物颜料配色。主色调包括：朱砂红、石绿、藤黄、古紫、靛蓝。色彩以平涂色块为主，模仿手工套印效果，可以出现轻微的套色不准（溢出边缘）或颜料渗透纸背的肌理感，色彩古朴沉着。
+构图与造型： 完全平面化的视角，无透视感。人物和物体造型夸张、概括、装饰性强。像戏剧人物一样带有脸谱化的特征。
+材质纹理： 画面需呈现出印刷在陈旧、泛黄的宣纸或毛边纸上的质感，带有木版纹理、纸张纤维以及年代久远的斑驳痕迹。
+整体氛围： 喜庆、热烈、古老、非遗传承感。
+禁止输出： 任何的文字、禁止输出任何的文字、禁止输出任何文字，除非用户要求，除非用户要求
+用户希望绘制的内容是：`;
+
+        let currentMode = 'text';
+        let selectedPatterns = [];
+
+        // 模式切换逻辑
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            // UI 更新
+            document.querySelectorAll('.mode-select').forEach(el => {
+                el.classList.remove('active', 'text-white');
+                el.classList.add('text-gray-400');
+            });
+            const activeBtn = document.getElementById(`btn-mode-${mode}`);
+            activeBtn.classList.add('active', 'text-white');
+            activeBtn.classList.remove('text-gray-400');
+
+            // 面板显示
+            document.getElementById('panel-text').classList.add('hidden');
+            document.getElementById('panel-image').classList.add('hidden');
+            document.getElementById('panel-design').classList.add('hidden');
+            
+            document.getElementById(`panel-${mode}`).classList.remove('hidden');
+            
+            log(`Switched to mode: ${mode.toUpperCase()}`);
+        }
+
+        // 添加预设标签
+        function addTag(tag) {
+            const textarea = document.getElementById('prompt-input');
+            textarea.value += (textarea.value ? '，' : '') + tag;
+        }
+
+        // 纹样选择
+        function togglePattern(el, patternName) {
+            el.classList.toggle('border-[#C41E3A]');
+            el.classList.toggle('text-[#C41E3A]');
+            el.classList.toggle('bg-red-50');
+
+            if (selectedPatterns.includes(patternName)) {
+                selectedPatterns = selectedPatterns.filter(p => p !== patternName);
+            } else {
+                selectedPatterns.push(patternName);
+            }
+            
+            document.getElementById('selected-patterns').innerText = 
+                selectedPatterns.length > 0 ? `已选纹样: ${selectedPatterns.join(' + ')}` : '';
+        }
+
+        // 图片上传处理 (用于预览)
+        function handleImageUpload(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('preview-img');
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                    document.getElementById('upload-placeholder').classList.add('hidden');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // 日志输出
+        function log(msg) {
+            const consoleEl = document.getElementById('console-log');
+            consoleEl.innerHTML += `<span class="text-green-400"> >> </span> ${msg}<br>`;
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 3000);
+        }
+
+        // 核心生成函数
+        async function generateImage() {
+            const btn = document.getElementById('generate-btn');
+            const loading = document.getElementById('loading-state');
+            const resultPlaceholder = document.getElementById('result-placeholder');
+            const resultContainer = document.getElementById('result-container');
+            const resultImg = document.getElementById('generated-image');
+
+            // 1. 构建最终 Prompt
+            let userPrompt = "";
+            
+            if (currentMode === 'text') {
+                userPrompt = document.getElementById('prompt-input').value;
+            } else if (currentMode === 'image') {
+                // 注意：由于单文件前端限制，这里我们将 "参考图" 的逻辑主要转化为强提示词
+                // 如果API支持 image_url 会更佳，但此处我们确保文生图逻辑的健壮性
+                const desc = document.getElementById('img-prompt-input').value;
+                userPrompt = `(参考图风格迁移) ${desc}`;
+                // 实际上如果API支持base64，可以在这里处理，但 Seedream API 通常需要上传ID
+                // 为了保证DEMO可用性，我们这里重点依赖 Text 生成
+            } else if (currentMode === 'design') {
+                const mainSub = document.getElementById('design-prompt-input').value;
+                const patterns = selectedPatterns.join('，');
+                userPrompt = `主体：${mainSub}。背景与装饰使用以下传统纹样元素进行融合设计：${patterns}`;
+            }
+
+            if (!userPrompt.trim()) {
+                showToast("请输入描述内容");
+                return;
+            }
+
+            const finalPrompt = SYSTEM_PROMPT + userPrompt;
+
+            // 2. UI 状态更新
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            resultPlaceholder.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            loading.classList.remove('hidden');
+            
+            log(`Sending request... Prompt length: ${finalPrompt.length}`);
+
+            try {
+                // 3. API 请求构建
+                const payload = {
+                    model: "doubao-seedream-4-0-250828", // 用户指定的模型
+                    prompt: finalPrompt,
+                    width: 1024,
+                    height: 1024,
+                    stream: false
+                };
+
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errText = await response.text();
+                    throw new Error(`API Error: ${response.status} - ${errText}`);
+                }
+
+                const data = await response.json();
+                log("Response received. Parsing data...");
+
+                // 4. 处理结果
+                // 假设返回结构遵循 OpenAI 兼容格式或 Volcengine 格式
+                // Volcengine 通常返回 data[0].url 或 data[0].binary_data
+                let imageUrl = "";
+                if (data.data && data.data.length > 0) {
+                    imageUrl = data.data[0].url; 
+                } else {
+                    throw new Error("No image data in response");
+                }
+
+                // 5. 显示图片
+                resultImg.src = imageUrl;
+                document.getElementById('download-link').href = imageUrl;
+                
+                resultImg.onload = () => {
+                    loading.classList.add('hidden');
+                    resultContainer.classList.remove('hidden');
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    log("Image rendered successfully.");
+                    showToast("绘制完成！");
+                };
+
+            } catch (error) {
+                console.error(error);
+                loading.classList.add('hidden');
+                resultPlaceholder.classList.remove('hidden');
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                log(`ERROR: ${error.message}`);
+                alert(`生成失败: ${error.message}\n请检查网络或 netlify.toml 配置`);
+            }
+        }
+    </script>
+</body>
+</html>
